@@ -1,0 +1,6 @@
+.content-wrapper {
+    display: block;
+    overflow: hidden;
+    max-width: 100%;
+    /* ...existing styles... */
+}

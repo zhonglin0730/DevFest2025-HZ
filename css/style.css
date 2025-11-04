@@ -1,0 +1,472 @@
+﻿/*
+ * 设计理念：简洁、流畅的垂直画卷
+ * 核心：单页垂直滚动 + 清晰的内容分区
+ */
+
+/* 全局样式 */
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Noto Serif SC', serif;
+    background-color: #f4f1ea;
+    background-image: 
+        linear-gradient(rgba(244, 241, 234, 0.3), rgba(244, 241, 234, 0.2)),
+        url('../images/hangzhou-landscape.png');
+    background-size: cover;
+    background-position: center center;
+    background-attachment: fixed;
+    scroll-behavior: smooth; /* 平滑滚动效果 */
+    position: relative;
+}
+
+/* 添加微妙的纹理效果 */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 50%, rgba(90, 143, 139, 0.03) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(140, 111, 90, 0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 侧边栏导航 */
+.side-nav {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 80px;
+    background: linear-gradient(180deg, 
+        rgba(249, 246, 242, 0.95) 0%, 
+        rgba(249, 246, 242, 0.98) 50%,
+        rgba(249, 246, 242, 0.95) 100%);
+    backdrop-filter: blur(10px);
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    border-right: 1px solid rgba(90, 143, 139, 0.1);
+}
+
+/* 导航栏装饰线 */
+.side-nav::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 2px;
+    background: linear-gradient(180deg, 
+        transparent, 
+        rgba(90, 143, 139, 0.2) 20%,
+        rgba(90, 143, 139, 0.2) 80%,
+        transparent);
+}
+
+.side-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 50px;
+}
+
+.side-nav ul li a {
+    text-decoration: none;
+    color: #5a8f8b;
+    font-size: 1.1rem;
+    font-weight: bold;
+    padding: 10px 5px;
+    transition: all 0.3s ease;
+    position: relative;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.side-nav ul li a::before {
+    content: '';
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #5a8f8b);
+    transition: width 0.3s ease;
+}
+
+.side-nav ul li a:hover::before,
+.side-nav ul li a.active::before {
+    width: 8px;
+}
+
+.side-nav ul li a:hover, .side-nav ul li a.active {
+    color: #3a3a3a;
+    transform: translateX(3px);
+}
+
+/* 主内容区域 */
+main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.main-content {
+    margin-left: 80px; /* 为侧边导航留出空间 */
+    padding: 5vh 5vw;
+    position: relative;
+    z-index: 1;
+}
+
+/* 通用页面区块样式 */
+.page-section {
+    min-height: 90vh; /* 每个区块至少占据视口的90% */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+    position: relative;
+}
+
+/* 区块之间的装饰性分隔线 */
+.page-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 1px;
+    background: linear-gradient(90deg, 
+        transparent 0%,
+        rgba(90, 143, 139, 0.08) 25%,
+        rgba(90, 143, 139, 0.15) 50%,
+        rgba(90, 143, 139, 0.08) 75%,
+        transparent 100%);
+    opacity: 0.6;
+}
+
+.page-section:last-child::after {
+    display: none;
+}
+
+/* 页眉 */
+#home {
+    text-align: center;
+    border-bottom: none; /* 移除页眉下方的分隔线 */
+    scroll-margin-top: 0;
+}
+
+.header-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.title-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding-right: 80px;
+    padding-bottom: 25px;
+    margin-bottom: 8px;
+}
+
+#home h1 {
+    font-weight: 700;
+    margin: 0;
+    color: #2c2c2c;
+    font-size: 3.5rem;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    line-height: 1.2;
+    letter-spacing: 2px;
+    text-shadow: 
+        0 2px 4px rgba(0, 0, 0, 0.1),
+        0 4px 8px rgba(0, 0, 0, 0.05);
+}
+
+.seal {
+    width: 130px;
+    height: 130px;
+    transform: rotate(-12deg);
+    position: absolute;
+    right: -20px;
+    bottom: 5px;
+    z-index: 2;
+    opacity: 0.95;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    cursor: pointer;
+    filter: drop-shadow(2px 4px 8px rgba(0, 0, 0, 0.15));
+    pointer-events: auto;
+}
+
+.seal:hover {
+    transform: rotate(-8deg) scale(1.15);
+    opacity: 1;
+    filter: drop-shadow(4px 6px 12px rgba(0, 0, 0, 0.2));
+}
+
+#home h2 {
+    font-size: 1.5rem;
+    color: #5a8f8b;
+    font-weight: 400;
+    margin: 0;
+    text-align: center;
+    width: 100%;
+    line-height: 1.4;
+    text-shadow: 0 1px 3px rgba(90, 143, 139, 0.2);
+    letter-spacing: 1px;
+}
+
+#home .tagline {
+    font-size: 1.2rem;
+    color: #8c6f5a;
+    margin-top: 15px;
+    margin-bottom: 0;
+    text-align: center;
+    width: 100%;
+    font-style: italic;
+    text-shadow: 0 1px 2px rgba(140, 111, 90, 0.15);
+    position: relative;
+    padding: 10px 0;
+}
+
+/* 标语装饰线 */
+#home .tagline::before,
+#home .tagline::after {
+    content: '❋';
+    color: rgba(90, 143, 139, 0.3);
+    margin: 0 15px;
+    font-size: 0.9rem;
+}
+
+/* 内容区块 */
+.content-section {
+    background: rgba(249, 246, 242, 0.65);
+    backdrop-filter: blur(12px);
+    border-radius: 12px;
+    margin-bottom: 40px;
+    width: 100%;
+    max-width: 800px;
+    box-shadow: 
+        0 4px 15px rgba(0, 0, 0, 0.08),
+        0 1px 3px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid rgba(90, 143, 139, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* 内容区块顶部装饰条 */
+.content-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, 
+        rgba(90, 143, 139, 0.4) 0%,
+        rgba(90, 143, 139, 0.6) 50%,
+        rgba(90, 143, 139, 0.4) 100%);
+    opacity: 0.6;
+}
+
+/* 内容区块角落装饰 */
+.content-section::after {
+    content: '';
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle, rgba(90, 143, 139, 0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.content-section:hover {
+    transform: translateY(-8px);
+    box-shadow: 
+        0 12px 35px rgba(0, 0, 0, 0.15),
+        0 4px 8px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.content-section:hover::before {
+    opacity: 0.8;
+    height: 4px;
+}
+
+.page-section.content-section {
+        padding-top: 32px; /* 内容区块顶部内边距 */
+}
+.content-section h2 {
+    font-weight: 700;
+    color: #3a3a3a;
+    border-bottom: 2px solid #5a8f8b;
+    padding-bottom: 15px;
+    font-size: 1.8rem;
+    margin-top: 0;
+    position: relative;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    letter-spacing: 0.5px;
+}
+
+/* 第一个标题增加上边距 */
+.content-section > h2:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+/* 标题装饰线 */
+.content-section h2::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, 
+        rgba(90, 143, 139, 0.8) 0%,
+        transparent 100%);
+}
+
+.content-section h2:not(:first-of-type) {
+    margin-top: 40px; /* 为区块内的后续标题增加间距 */
+}
+
+.content-section p {
+    text-indent: 2em; /* 中文段落首行缩进两格 */
+    margin-bottom: 1em;
+    line-height: 1.8;
+    position: relative;
+    color: #3a3a3a;
+    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+}
+
+.content-section ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.content-section ul li {
+    padding: 8px 0;
+    padding-left: 24px;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+/* 列表项装饰图标 */
+.content-section ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: #5a8f8b;
+    font-size: 0.8rem;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.content-section ul li:hover {
+    transform: translateX(8px);
+    padding-left: 32px;
+    color: #2c2c2c;
+}
+
+.content-section ul li:hover::before {
+    opacity: 1;
+    color: #5a8f8b;
+    transform: translateX(4px);
+}
+
+/* 页脚 */
+footer {
+    text-align: center;
+    color: #8c6f5a;
+    padding: 5px;
+    margin-top: -30px;
+    min-height: 0 !important; /* 覆盖继承的min-height */
+    position: relative;
+}
+
+/* 页脚装饰线 */
+footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 1px;
+    background: linear-gradient(90deg, 
+        transparent,
+        rgba(90, 143, 139, 0.2) 30%,
+        rgba(90, 143, 139, 0.3) 50%,
+        rgba(90, 143, 139, 0.2) 70%,
+        transparent);
+}
+
+.footer-content p {
+    margin: 5px 0;
+    text-shadow: 0 1px 2px rgba(140, 111, 90, 0.1);
+}
+
+.footer-content p:last-child {
+    font-style: italic;
+    letter-spacing: 1px;
+    position: relative;
+    padding-top: 10px;
+}
+
+.footer-content p:last-child::before {
+    content: '❋';
+    color: rgba(90, 143, 139, 0.2);
+    margin-right: 8px;
+}
+
+/* ========== 滚动条样式优化 ========== */
+::-webkit-scrollbar {
+    width: 12px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f9f6f2;
+    border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #5a8f8b, #4a7a77);
+    border-radius: 6px;
+    border: 2px solid #f9f6f2;
+    transition: background 0.3s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #6ba5a0, #5a8f8b);
+}
+
+/* Firefox 滚动条样式 */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #5a8f8b #f9f6f2;
+}
